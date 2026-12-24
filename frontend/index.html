@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Py2EXE Online — 在线将 Python 代码转换为 Windows EXE</title>
+  <meta name="description" content="Py2EXE Online：粘贴或上传 Python 代码，自动识别依赖，调用 PyInstaller 在线打包生成可下载的 Windows .exe。支持实时进度、自定义图标、版本信息、隐藏导入与附加数据文件。">
+  <meta name="theme-color" content="#070b16">
+  <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+  <script src="./config.js"></script>
+  <script src="./assets/js/app.js" defer></script>
+</head>
+<body>
+  <!-- SVG icon sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13M7 11l5 5 5-5M4 21h16"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.98 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.98a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.96 4.6 1.7 1.7 0 0 0 10 3.04V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.12.5.5.9 1.03 1.03H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h8l-1 8 11-13h-8z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-package" viewBox="0 0 24 24"><path d="m21 8-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  </svg>
+
+  <div class="page-backdrop" aria-hidden="true">
+    <div class="backdrop-grid"></div>
+    <div class="backdrop-glow glow-a"></div>
+    <div class="backdrop-glow glow-b"></div>
+  </div>
+
+  <header class="site-header" id="top">
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="Py2EXE Online 首页">
+        <span class="brand-mark">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#brandGrad)"/>
+            <path d="M9.5 11.5 14 16l-4.5 4.5" fill="none" stroke="#06101f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16.5 20.5h6" fill="none" stroke="#06101f" stroke-width="2.6" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#7ee7ff"/><stop offset="1" stop-color="#b6f36b"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">Py2EXE<span class="brand-accent">.online</span></span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#workspace">工作台</a>
+        <a href="#guide">使用说明</a>
+        <a href="#libraries">支持库</a>
+        <a href="#faq">常见问题</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="status-pill is-checking" id="apiStatusBtn" title="查看转换服务状态与设置">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="apiStatusText">检测服务…</span>
+        </button>
+        <button type="button" class="icon-btn" id="settingsBtn" aria-label="转换服务设置" title="转换服务设置">
+          <svg class="icon"><use href="#i-settings"></use></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero container">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span>在线 Python → Windows EXE 转换</div>
+        <h1>把 Python 代码，<br><span class="grad-text">装进一个 .exe</span></h1>
+        <p class="hero-sub">粘贴代码或上传 <code>.py</code> 文件，自动识别依赖并调用 PyInstaller 打包。全程在浏览器完成，无需在本地安装 Python 或任何环境。</p>
+        <div class="hero-points">
+          <span><svg class="icon"><use href="#i-check"></use></svg>自动依赖检测与安装</span>
+          <span><svg class="icon"><use href="#i-check"></use></svg>实时构建进度与日志</span>
+          <span><svg class="icon"><use href="#i-check"></use></svg>一键下载可执行文件</span>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="visual-window">
+          <div class="visual-titlebar">
+            <span class="win-dots"><i></i><i></i><i></i></span>
+            <span class="win-title">py2exe — build</span>
+            <span class="win-badge">Windows x64</span>
+          </div>
+          <div class="visual-body">
+            <div class="visual-line"><span class="v-prompt">$</span><span>py2exe build <b>app.py</b></span></div>
+            <div class="visual-line v-muted"><span class="v-ok">✓</span><span>语法校验通过 · 128 行</span></div>
+            <div class="visual-line v-muted"><span class="v-ok">✓</span><span>检测依赖：requests · Pillow · openpyxl</span></div>
+            <div class="visual-line v-muted"><span class="v-ok">✓</span><span>安装依赖并调用 PyInstaller</span></div>
+            <div class="visual-progress"><div class="visual-progress-bar"></div></div>
+            <div class="visual-result">
+              <span class="visual-file-icon">EXE</span>
+              <span class="visual-file-meta"><strong>app.exe</strong><small>9.8 MB · 可直接运行</small></span>
+              <span class="visual-ready">READY</span>
+            </div>
+          </div>
+        </div>
+        <div class="float-chip chip-one"><svg class="icon"><use href="#i-zap"></use></svg>实时进度</div>
+        <div class="float-chip chip-two"><svg class="icon"><use href="#i-package"></use></svg>依赖自动安装</div>
+        <div class="float-chip chip-three"><svg class="icon"><use href="#i-shield"></use></svg>无需本地环境</div>
+      </div>
+    </section>
+
+    <!-- Service banner -->
+    <div class="container">
+      <div class="service-banner hidden" id="serviceBanner" role="status" aria-live="polite">
+        <span class="banner-icon"><svg class="icon"><use href="#i-alert"></use></svg></span>
+        <div class="banner-copy">
+          <strong id="bannerTitle">转换服务未连接</strong>
+          <p id="bannerText"></p>
+        </div>
+        <div class="banner-actions">
+          <button type="button" class="btn btn-small btn-ghost" id="bannerRetryBtn">重新检测</button>
+          <button type="button" class="btn btn-small btn-secondary" id="bannerSettingsBtn">配置服务地址</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workspace -->
+    <section class="workspace-section container" id="workspace">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">WORKSPACE</span>
+          <h2>转换工作台</h2>
+        </div>
+        <p class="section-note"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> 快速开始转换</p>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- Editor -->
+        <section class="panel editor-panel" aria-label="代码编辑">
+          <div class="panel-head editor-head">
+            <div class="tabs" role="tablist" aria-label="代码输入方式">
+              <button type="button" class="tab is-active" role="tab" aria-selected="true" id="tabPaste" data-tab="paste">
+                <svg class="icon"><use href="#i-code"></use></svg>粘贴代码
+              </button>
+              <button type="button" class="tab" role="tab" aria-selected="false" id="tabUpload" data-tab="upload">
+                <svg class="icon"><use href="#i-upload"></use></svg>上传 .py 文件
+              </button>
+            </div>
+            <div class="editor-tools">
+              <button type="button" class="text-btn" id="sampleBtn"><svg class="icon"><use href="#i-sparkles"></use></svg>载入示例</button>
+              <button type="button" class="text-btn" id="clearBtn"><svg class="icon"><use href="#i-trash"></use></svg>清空</button>
+            </div>
+          </div>
+
+          <div class="editor-pane" id="panePaste" role="tabpanel" aria-labelledby="tabPaste">
+            <div class="editor-shell" id="editorShell">
+              <div class="line-numbers" id="lineNumbers" aria-hidden="true">1</div>
+              <textarea id="codeInput" class="code-input" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off" aria-label="Python 代码编辑器" placeholder="# 在这里粘贴 Python 代码，或将 .py 文件拖拽到编辑器内&#10;# 例如：&#10;import requests&#10;&#10;resp = requests.get('https://example.com')&#10;print(resp.status_code)"></textarea>
+              <div class="drop-overlay" id="dropOverlay">
+                <svg class="icon"><use href="#i-upload"></use></svg>
+                <span>松开鼠标，载入 Python 文件</span>
+              </div>
+            </div>
+            <div class="inline-error hidden" id="inlineError" role="alert">
+              <div class="inline-error-head">
+                <svg class="icon"><use href="#i-alert"></use></svg>
+                <strong id="inlineErrorTitle">代码语法错误</strong>
+                <button type="button" class="inline-error-close" id="inlineErrorClose" aria-label="关闭错误提示"><svg class="icon"><use href="#i-x"></use></svg></button>
+              </div>
+              <p id="inlineErrorMsg"></p>
+              <pre class="inline-error-snippet" id="inlineErrorSnippet"></pre>
+              <button type="button" class="text-btn" id="inlineErrorLocate">定位到出错行 <svg class="icon"><use href="#i-arrow"></use></svg></button>
+            </div>
+            <div class="editor-footer">
+              <label class="source-name-field" for="sourceName">
+                <span>源文件名</span>
+                <input type="text" id="sourceName" value="main.py" maxlength="64" spellcheck="false" autocomplete="off" aria-label="源文件名">
+              </label>
+              <div class="editor-stats">
+                <span id="statLines">0 行</span>
+                <span id="statChars">0 字符</span>
+                <span class="stat-encoding">UTF-8</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="editor-pane hidden" id="paneUpload" role="tabpanel" aria-labelledby="tabUpload">
+            <div class="upload-zone" id="uploadZone" tabindex="0" role="button" aria-label="选择或拖拽 Python 文件">
+              <div class="upload-icon"><svg class="icon"><use href="#i-upload"></use></svg></div>
+              <strong>拖拽 Python 文件到这里</strong>
+              <p>或点击选择文件，支持 <code>.py</code> / <code>.pyw</code>，单文件不超过 <span id="uploadLimitText">256 KB</span></p>
+              <span class="upload-btn">选择文件</span>
+              <input type="file" id="fileInput" accept=".py,.pyw,text/x-python" hidden>
+            </div>
+            <div class="upload-loaded hidden" id="uploadLoaded">
+              <div class="upload-loaded-icon"><svg class="icon"><use href="#i-file"></use></svg></div>
+              <div class="upload-loaded-meta"><strong id="uploadLoadedName">demo.py</strong><span id="uploadLoadedSize">1.2 KB</span></div>
+              <button type="button" class="btn btn-small btn-secondary" id="uploadEditBtn">继续编辑</button>
+            </div>
+            <ul class="upload-tips">
+              <li><svg class="icon"><use href="#i-check"></use></svg>自动识别 UTF-8 / GBK 编码，中文注释不会乱码</li>
+              <li><svg class="icon"><use href="#i-check"></use></svg>上传后仍可自由编辑代码与源文件名</li>
+              <li><svg class="icon"><use href="#i-check"></use></svg>仅支持单文件脚本；多文件项目请合并后提交</li>
+            </ul>
+          </div>
+
+          <div class="dep-preview" id="depPreview">
+            <div class="dep-preview-head">
+              <span class="dep-preview-title"><svg class="icon"><use href="#i-package"></use></svg>依赖预览</span>
+              <span class="dep-preview-hint">最终以构建节点 AST 分析结果为准</span>
+            </div>
+            <div class="dep-chips" id="depChips">
+              <span class="dep-empty">输入代码后自动识别第三方库</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right column -->
+        <aside class="side-column">
+          <!-- Job panel -->
+          <section class="panel job-panel hidden" id="jobPanel" aria-live="polite">
+            <div class="job-head">
+              <div class="job-title-wrap">
+                <span class="job-spinner" id="jobSpinner" aria-hidden="true"></span>
+                <span class="job-icon job-icon-success hidden" id="jobIconSuccess"><svg class="icon"><use href="#i-check"></use></svg></span>
+                <span class="job-icon job-icon-error hidden" id="jobIconError"><svg class="icon"><use href="#i-alert"></use></svg></span>
+                <h3 id="jobTitle">正在转换</h3>
+              </div>
+              <span class="job-id" id="jobIdLabel"></span>
+            </div>
+
+            <!-- running view -->
+            <div id="jobRunning">
+              <div class="progress-row">
+                <span class="progress-percent" id="progressPercent">0%</span>
+                <span class="progress-elapsed" id="elapsedTime">已用时 00:00</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div>
+              <p class="job-message" id="jobMessage">正在提交代码…</p>
+              <ol class="stage-steps" id="stageSteps">
+                <li data-stage="validate"><span class="stage-dot"></span><span>校验</span></li>
+                <li data-stage="analyze"><span class="stage-dot"></span><span>分析</span></li>
+                <li data-stage="install"><span class="stage-dot"></span><span>依赖</span></li>
+                <li data-stage="build"><span class="stage-dot"></span><span>打包</span></li>
+                <li data-stage="collect"><span class="stage-dot"></span><span>产物</span></li>
+              </ol>
+              <div class="current-log" id="currentLog"><span class="current-log-tag">LOG</span><span id="currentLogText">等待构建节点响应…</span></div>
+            </div>
+
+            <!-- success view -->
+            <div id="jobSuccess" class="hidden">
+              <div class="result-banner result-success">
+                <div class="result-badge"><svg class="icon"><use href="#i-check"></use></svg></div>
+                <div><strong>转换完成</strong><p id="successSubtitle">可执行文件已生成，可以下载了</p></div>
+              </div>
+              <div class="result-file">
+                <span class="result-file-icon">EXE</span>
+                <div class="result-file-meta">
+                  <strong id="resultFileName">app.exe</strong>
+                  <span id="resultFileSize">0 MB</span>
+                </div>
+                <span class="platform-badge" id="resultPlatform">Windows x64</span>
+              </div>
+              <div class="result-meta">
+                <span class="meta-label">SHA-256</span>
+                <code id="resultSha" title="">—</code>
+                <button type="button" class="icon-btn small" id="copyShaBtn" aria-label="复制 SHA-256" title="复制 SHA-256"><svg class="icon"><use href="#i-copy"></use></svg></button>
+              </div>
+              <div class="result-warnings hidden" id="resultWarnings"></div>
+              <div class="result-deps hidden" id="resultDeps"></div>
+              <a class="btn btn-primary btn-download" id="downloadLink" href="#" download>
+                <svg class="icon"><use href="#i-download"></use></svg>
+                <span id="downloadLabel">下载可执行文件</span>
+              </a>
+              <p class="expire-note"><svg class="icon"><use href="#i-clock"></use></svg><span id="expireNote">下载链接将在 1 小时后失效</span></p>
+              <div class="result-actions">
+                <button type="button" class="btn btn-ghost btn-small" id="newBuildBtn">再转一个</button>
+                <button type="button" class="btn btn-ghost btn-small" id="toggleSuccessLogBtn">查看构建日志</button>
+              </div>
+            </div>
+
+            <!-- failure view -->
+            <div id="jobFailure" class="hidden">
+              <div class="result-banner result-error">
+                <div class="result-badge"><svg class="icon"><use href="#i-alert"></use></svg></div>
+                <div><strong id="failureTitle">转换失败</strong><p id="failureMessage">构建过程中出现问题</p></div>
+              </div>
+              <p class="failure-hint" id="failureHint"></p>
+              <details class="failure-detail hidden" id="failureDetail">
+                <summary>技术详情</summary>
+                <pre id="failureDetailText"></pre>
+              </details>
+              <div class="result-actions">
+                <button type="button" class="btn btn-secondary btn-small" id="retryBtn"><svg class="icon"><use href="#i-refresh"></use></svg>重试</button>
+                <button type="button" class="btn btn-ghost btn-small" id="backToEditorBtn">返回修改</button>
+                <button type="button" class="btn btn-ghost btn-small hidden" id="failureSettingsBtn">检查服务设置</button>
+              </div>
+            </div>
+
+            <!-- logs -->
+            <details class="log-box" id="logDetails">
+              <summary>
+                <span><svg class="icon"><use href="#i-terminal"></use></svg>构建日志</span>
+                <span class="log-count" id="logCount">0 行</span>
+                <svg class="icon log-chevron"><use href="#i-chevron"></use></svg>
+              </summary>
+              <pre class="log-output" id="logOutput">等待日志输出…</pre>
+            </details>
+          </section>
+
+          <!-- Config -->
+          <section class="panel config-panel" aria-label="构建配置">
+            <div class="panel-head">
+              <div>
+                <h3 class="panel-title">构建配置</h3>
+                <p class="panel-sub">按需调整，默认适合大多数脚本</p>
+              </div>
+              <button type="button" class="text-btn" id="resetOptionsBtn"><svg class="icon"><use href="#i-refresh"></use></svg>恢复默认</button>
+            </div>
+
+            <div class="config-body">
+              <div class="config-group">
+                <div class="config-group-title">基础设置</div>
+                <div class="field-grid two">
+                  <div class="field">
+                    <label for="exeName">输出名称</label>
+                    <div class="input-with-suffix">
+                      <input type="text" id="exeName" placeholder="默认使用源文件名" maxlength="60" spellcheck="false" autocomplete="off">
+                      <span>.exe</span>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <span class="field-label">窗口类型</span>
+                    <div class="segmented" role="group" aria-label="窗口类型" data-segment="console">
+                      <button type="button" class="seg-btn is-active" data-value="true" aria-pressed="true">控制台</button>
+                      <button type="button" class="seg-btn" data-value="false" aria-pressed="false">无控制台 GUI</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="field">
+                  <span class="field-label">打包方式</span>
+                  <div class="segmented segmented-wide" role="group" aria-label="打包方式" data-segment="onefile">
+                    <button type="button" class="seg-btn is-active" data-value="true" aria-pressed="true">
+                      <strong>单文件</strong><small>一个 .exe，分发最方便</small>
+                    </button>
+                    <button type="button" class="seg-btn" data-value="false" aria-pressed="false">
+                      <strong>文件夹 ZIP</strong><small>启动更快，便于排查问题</small>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <span class="field-label">程序图标 <small>可选，仅支持 .ico</small></span>
+                  <div class="icon-picker">
+                    <div class="icon-preview" id="iconPreviewWrap"><svg class="icon"><use href="#i-monitor"></use></svg><img id="iconPreview" alt="" class="hidden"></div>
+                    <div class="icon-picker-meta">
+                      <strong id="iconName">未选择图标</strong>
+                      <span id="iconHint">建议包含 16 / 32 / 48 / 256 像素，不超过 512 KB</span>
+                    </div>
+                    <div class="icon-picker-actions">
+                      <button type="button" class="btn btn-small btn-secondary" id="iconPickBtn">选择图标</button>
+                      <button type="button" class="icon-btn small hidden" id="iconRemoveBtn" aria-label="移除图标" title="移除图标"><svg class="icon"><use href="#i-x"></use></svg></button>
+                    </div>
+                    <input type="file" id="iconInput" accept=".ico,image/x-icon,image/vnd.microsoft.icon" hidden>
+                  </div>
+                </div>
+
+                <div class="toggle-list">
+                  <label class="toggle-row">
+                    <span class="toggle-copy"><strong>自动安装缺失依赖</strong><small>解析 import 后自动 pip 安装缺失的 PyPI 包</small></span>
+                    <input type="checkbox" id="autoInstall" checked><span class="switch" aria-hidden="true"></span>
+                  </label>
+                  <label class="toggle-row">
+                    <span class="toggle-copy"><strong>请求管理员权限（UAC）</strong><small>启动时申请管理员权限，仅 Windows 生效</small></span>
+                    <input type="checkbox" id="uacAdmin"><span class="switch" aria-hidden="true"></span>
+                  </label>
+                  <label class="toggle-row">
+                    <span class="toggle-copy"><strong>清理构建缓存</strong><small>对应 PyInstaller --clean，避免旧缓存干扰</small></span>
+                    <input type="checkbox" id="cleanBuild" checked><span class="switch" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </div>
+
+              <details class="config-group collapsible">
+                <summary class="config-group-title">高级设置<span>版本信息 · 隐藏导入 · 强制收集 · 额外依赖</span><svg class="icon"><use href="#i-chevron"></use></svg></summary>
+                <div class="collapsible-body">
+                  <div class="field-grid two">
+                    <div class="field">
+                      <label for="fileVersion">文件版本</label>
+                      <input type="text" id="fileVersion" value="1.0.0.0" placeholder="1.0.0.0" spellcheck="false" autocomplete="off">
+                    </div>
+                    <div class="field">
+                      <label for="productVersion">产品版本</label>
+                      <input type="text" id="productVersion" value="1.0.0.0" placeholder="1.0.0.0" spellcheck="false" autocomplete="off">
+                    </div>
+                    <div class="field">
+                      <label for="productName">产品名称</label>
+                      <input type="text" id="productName" placeholder="默认使用输出名称" maxlength="80" autocomplete="off">
+                    </div>
+                    <div class="field">
+                      <label for="companyName">公司 / 作者</label>
+                      <input type="text" id="companyName" placeholder="例如 Acme Studio" maxlength="80" autocomplete="off">
+                    </div>
+                    <div class="field span-2">
+                      <label for="fileDescription">文件描述</label>
+                      <input type="text" id="fileDescription" placeholder="显示在文件属性中的描述" maxlength="160" autocomplete="off">
+                    </div>
+                    <div class="field span-2">
+                      <label for="copyrightText">版权信息</label>
+                      <input type="text" id="copyrightText" placeholder="例如 Copyright (c) 2026 Acme Studio" maxlength="160" autocomplete="off">
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="hiddenImports">隐藏导入 <small>每行或逗号分隔，对应 --hidden-import</small></label>
+                    <textarea id="hiddenImports" class="mini-textarea" rows="2" placeholder="例如 win32timezone, pkg.submodule" spellcheck="false"></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="collectAll">强制收集完整包 <small>对应 --collect-all，适合带资源文件的库</small></label>
+                    <textarea id="collectAll" class="mini-textarea" rows="2" placeholder="例如 customtkinter, ttkbootstrap" spellcheck="false"></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="extraPackages">额外依赖 <small>填写 PyPI 包名，可带版本号，对应 pip install</small></label>
+                    <textarea id="extraPackages" class="mini-textarea" rows="2" placeholder="例如 requests==2.32.3, openpyxl>=3.1" spellcheck="false"></textarea>
+                  </div>
+                  <div class="field">
+                    <span class="field-label">字节码优化级别 <small>对应 --optimize</small></span>
+                    <div class="segmented" role="group" aria-label="优化级别" data-segment="optimize">
+                      <button type="button" class="seg-btn is-active" data-value="0" aria-pressed="true">0 默认</button>
+                      <button type="button" class="seg-btn" data-value="1" aria-pressed="false">1</button>
+                      <button type="button" class="seg-btn" data-value="2" aria-pressed="false">2 最大</button>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <details class="config-group collapsible">
+                <summary class="config-group-title">附加数据文件<span>随程序一起打包的配置、模板、图片等资源</span><svg class="icon"><use href="#i-chevron"></use></svg></summary>
+                <div class="collapsible-body">
+                  <p class="field-help">运行时可从 <code>sys._MEIPASS</code>（单文件）或 <code>__file__</code> 所在目录读取。目标路径为相对路径，例如 <code>config.json</code> 或 <code>assets/logo.png</code>。</p>
+                  <button type="button" class="btn btn-small btn-secondary add-data-btn" id="addDataBtn"><svg class="icon"><use href="#i-folder"></use></svg>添加数据文件</button>
+                  <input type="file" id="dataFileInput" multiple hidden>
+                  <div class="data-file-list" id="dataFileList">
+                    <p class="data-empty" id="dataEmpty">尚未添加附加数据文件</p>
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <div class="build-area">
+              <button type="button" class="btn btn-primary btn-build" id="buildBtn" disabled>
+                <svg class="icon"><use href="#i-zap"></use></svg>
+                <span id="buildBtnText">开始转换</span>
+                <kbd>Ctrl ↵</kbd>
+              </button>
+              <p class="build-note"><svg class="icon"><use href="#i-shield"></use></svg><span>代码仅用于本次构建，产物保留 1 小时后自动清理</span></p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Guide -->
+    <section class="info-section container" id="guide">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">HOW IT WORKS</span>
+          <h2>三步完成转换</h2>
+        </div>
+        <p class="section-note">无需本地环境，浏览器里就能把脚本变成可执行程序</p>
+      </div>
+      <div class="guide-grid">
+        <article class="guide-card">
+          <span class="guide-num">01</span>
+          <div class="guide-icon"><svg class="icon"><use href="#i-code"></use></svg></div>
+          <h3>提交 Python 代码</h3>
+          <p>直接粘贴代码、上传 <code>.py</code> / <code>.pyw</code> 文件，或把文件拖进编辑器。支持 UTF-8 与 GBK 编码，单文件上限 256 KB。</p>
+        </article>
+        <article class="guide-card">
+          <span class="guide-num">02</span>
+          <div class="guide-icon"><svg class="icon"><use href="#i-settings"></use></svg></div>
+          <h3>配置并开始转换</h3>
+          <p>按需设置输出名称、图标、版本信息、隐藏导入、额外依赖与附加数据文件。构建节点自动分析 import、安装缺失依赖并调用 PyInstaller。</p>
+        </article>
+        <article class="guide-card">
+          <span class="guide-num">03</span>
+          <div class="guide-icon"><svg class="icon"><use href="#i-download"></use></svg></div>
+          <h3>下载并运行</h3>
+          <p>转换完成后点击下载即可得到 <code>.exe</code>（单文件模式）或 ZIP 压缩包（文件夹模式）。产物保留 1 小时，请及时下载。</p>
+        </article>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon"><svg class="icon"><use href="#i-package"></use></svg></div>
+          <h3>依赖自动适配</h3>
+          <p>内置常见第三方库的 import → PyPI 映射，自动安装缺失依赖，并为 <code>customtkinter</code>、<code>ttkbootstrap</code> 等资源型库追加 <code>--collect-all</code>。</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><svg class="icon"><use href="#i-terminal"></use></svg></div>
+          <h3>实时进度与日志</h3>
+          <p>通过 SSE 实时推送校验、分析、依赖安装、PyInstaller 打包、产物整理五个阶段，并可展开查看完整构建日志。</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><svg class="icon"><use href="#i-shield"></use></svg></div>
+          <h3>清晰的安全边界</h3>
+          <p>静态 AST 分析不执行用户代码；每个任务使用独立目录、参数化调用子进程、超时终止、限流与自动清理，保证构建节点稳定。</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><svg class="icon"><use href="#i-zap"></use></svg></div>
+          <h3>友好的错误提示</h3>
+          <p>语法错误精确到行列并给出中文修正建议；依赖安装失败、缺少模块、超时、图标无效等场景都有对应的处理提示。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Libraries & limits -->
+    <section class="info-section container" id="libraries">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">ECOSYSTEM</span>
+          <h2>常见库自动适配</h2>
+        </div>
+        <p class="section-note">未收录的库可在“高级设置 → 额外依赖”中手动填写 PyPI 包名</p>
+      </div>
+      <div class="libraries-layout">
+        <div class="panel libraries-panel">
+          <div class="lib-group">
+            <h4>图形界面</h4>
+            <div class="lib-chips">
+              <span class="lib-chip">customtkinter<em>自动收集资源</em></span>
+              <span class="lib-chip">ttkbootstrap<em>自动收集资源</em></span>
+              <span class="lib-chip">PyQt5</span><span class="lib-chip">PyQt6</span><span class="lib-chip">PySide6</span>
+              <span class="lib-chip">pygame</span><span class="lib-chip">tkinter<em>标准库</em></span>
+            </div>
+          </div>
+          <div class="lib-group">
+            <h4>数据处理与可视化</h4>
+            <div class="lib-chips">
+              <span class="lib-chip">numpy</span><span class="lib-chip">pandas</span><span class="lib-chip">matplotlib</span>
+              <span class="lib-chip">scipy</span><span class="lib-chip">scikit-learn</span><span class="lib-chip">openpyxl</span>
+              <span class="lib-chip">Pillow</span><span class="lib-chip">opencv-python</span><span class="lib-chip">seaborn</span>
+            </div>
+          </div>
+          <div class="lib-group">
+            <h4>网络、文档与自动化</h4>
+            <div class="lib-chips">
+              <span class="lib-chip">requests</span><span class="lib-chip">httpx</span><span class="lib-chip">Flask</span>
+              <span class="lib-chip">FastAPI</span><span class="lib-chip">python-docx</span><span class="lib-chip">PyMuPDF</span>
+              <span class="lib-chip">beautifulsoup4</span><span class="lib-chip">PyYAML</span><span class="lib-chip">cryptography</span>
+              <span class="lib-chip">pywin32</span><span class="lib-chip">pyserial</span><span class="lib-chip">psutil</span>
+              <span class="lib-chip">selenium<em>需外部浏览器</em></span>
+            </div>
+          </div>
+          <div class="lib-group">
+            <h4>AI 与重型科学计算 <small>构建时间较长，建议使用文件夹模式</small></h4>
+            <div class="lib-chips">
+              <span class="lib-chip lib-chip-warn">torch</span><span class="lib-chip lib-chip-warn">tensorflow</span>
+              <span class="lib-chip lib-chip-warn">transformers</span><span class="lib-chip">openai</span>
+              <span class="lib-chip">anthropic</span><span class="lib-chip">google-generativeai</span>
+            </div>
+          </div>
+        </div>
+        <aside class="panel limits-panel">
+          <h3 class="panel-title">服务限制</h3>
+          <p class="panel-sub">合理的边界，保证每个任务稳定完成</p>
+          <ul class="limits-list" id="limitsList">
+            <li><span>单文件代码大小</span><strong id="limitCode">256 KB</strong></li>
+            <li><span>附加数据文件</span><strong id="limitData">最多 8 个 / 共 6 MB</strong></li>
+            <li><span>图标文件</span><strong id="limitIcon">≤ 512 KB</strong></li>
+            <li><span>单个构建超时</span><strong id="limitTimeout">420 秒</strong></li>
+            <li><span>产物保留时间</span><strong id="limitTtl">1 小时</strong></li>
+            <li><span>并发任务</span><strong id="limitConcurrency">每 IP 最多 2 个</strong></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="info-section container" id="faq">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">FAQ</span>
+          <h2>常见问题</h2>
+        </div>
+        <p class="section-note">关于部署、依赖、安全与自定义的说明</p>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>为什么 GitHub Pages 上的页面还需要配置“转换服务地址”？<svg class="icon"><use href="#i-chevron"></use></svg></summary>
+          <div class="faq-body">
+            <p>GitHub Pages 只能托管静态文件（HTML / CSS / JS），无法运行 PyInstaller 或任何后端程序。因此本站采用前后端分离架构：前端页面可以部署在 GitHub Pages，真正执行打包的 FastAPI + PyInstaller 后端必须运行在 Windows 主机或服务器上。在右上角设置中填入后端地址后，即可在任何设备的浏览器中完成转换，用户本地无需安装 Python。</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>生成的 exe 能在哪些系统上运行？<svg class="icon"><use href="#i-chevron"></use></svg></summary>
+          <div class="faq-body">
+            <p>PyInstaller 不能跨平台交叉编译：Windows 构建节点生成 Windows x64 <code>.exe</code>，Linux 或 macOS 节点会生成对应系统的可执行文件。页面顶部和转换结果都会标注当前构建节点的平台；如需 Windows <code>.exe</code>，请将后端部署在 Windows 主机上。</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>依赖是如何自动检测和安装的？<svg class="icon"><use href="#i-chevron"></use></svg></summary>
+          <div class="faq-body">
+            <p>构建节点先使用 Python <code>ast</code> 静态解析代码中的所有 <code>import</code>、<code>from ... import</code>、<code>importlib.import_module("...")</code> 与 <code>__import__("...")</code>，跳过标准库与本地模块，再通过内置映射表转换为 PyPI 包名。已安装的库直接使用；缺失的库由 <code>pip install --target</code> 安装到当前任务的隔离目录，不污染系统环境。对于 <code>customtkinter</code>、<code>ttkbootstrap</code> 等需要随包携带资源的库，会自动追加 <code>--collect-all</code>。未收录的库可以在“高级设置 → 额外依赖 / 隐藏导入 / 强制收集”中手动指定。</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>单文件模式和文件夹 ZIP 模式怎么选？<svg class="icon"><use href="#i-chevron"></use></svg></summary>
+          <div class="faq-body">
+            <p>单文件模式只生成一个 <code>.exe</code>，方便分发；运行时需要先把内容解压到临时目录，启动略慢。文件夹模式生成一个目录（打包为 ZIP），启动更快、便于排查缺失文件，适合依赖较多或体积较大的程序。两种模式的产物都可以在转换完成后直接下载。</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>上传的代码安全吗？<svg class="icon"><use href="#i-chevron"></use></svg></summary>
+          <div class="faq-body">
+            <p>依赖分析阶段只解析语法树，不会执行用户代码；每个任务使用独立工作目录，构建完成后删除源码与中间文件，仅保留产物，并在 1 小时后自动清理。需要注意：PyInstaller 在打包过程中会解析并可能执行依赖包的构建钩子，因此生产环境应将构建节点部署在隔离的服务器、容器或低权限账户中，并限制网络与资源访问。不要在公共构建节点上处理机密代码。</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>遇到语法错误、依赖缺失或打包失败怎么办？<svg class="icon"><use href="#i-chevron"></use></svg></summary>
+          <div class="faq-body">
+            <p><strong>语法错误：</strong>页面会标出行号、列号与出错行内容，点击“定位到出错行”即可回到编辑器修改。<strong>依赖安装失败：</strong>检查包名、版本号以及该包是否支持构建节点的 Python 版本。<strong>缺少模块：</strong>在“额外依赖”中填写 PyPI 包名，或在“隐藏导入”中补充模块路径。<strong>构建超时：</strong>减少大型依赖（如 torch、tensorflow），或改用文件夹模式后重试。失败时展开“构建日志”可查看最后几十行输出。</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>为什么我设置的图标或版本信息没有生效？<svg class="icon"><use href="#i-chevron"></use></svg></summary>
+          <div class="faq-body">
+            <p>图标必须是标准的 Windows <code>.ico</code> 文件（不是把 PNG 直接改扩展名），建议包含 16 / 32 / 48 / 256 像素尺寸。版本信息与 UAC 管理员权限是 Windows 可执行文件的资源项，只在 Windows 构建节点上生效；在 Linux / macOS 节点上会被忽略。</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>如何在程序中读取附加数据文件？<svg class="icon"><use href="#i-chevron"></use></svg></summary>
+          <div class="faq-body">
+            <p>附加数据会按你填写的目标路径放入程序运行时的资源目录。单文件模式下通过 <code>sys._MEIPASS</code> 定位，例如：<code>base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))</code>，再读取 <code>os.path.join(base, "config.json")</code>。示例代码已演示这种写法。</p>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark small">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="url(#brandGradFooter)"/><path d="M9.5 11.5 14 16l-4.5 4.5" fill="none" stroke="#06101f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.5 20.5h6" fill="none" stroke="#06101f" stroke-width="2.6" stroke-linecap="round"/><defs><linearGradient id="brandGradFooter" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#7ee7ff"/><stop offset="1" stop-color="#b6f36b"/></linearGradient></defs></svg>
+        </span>
+        <div><strong>Py2EXE Online</strong><p>基于 FastAPI 与 PyInstaller 的在线 Python 打包工具</p></div>
+      </div>
+      <div class="footer-links">
+        <a href="#workspace">转换工作台</a>
+        <a href="#guide">使用说明</a>
+        <a href="#faq">常见问题</a>
+        <a href="#" id="apiDocsLink" target="_blank" rel="noopener">API 文档</a>
+        <a href="https://github.com/githug3x/onlinepy2exe-tool" id="repoLink" target="_blank" rel="noopener">GitHub 仓库</a>
+      </div>
+      <p class="footer-note">源代码不会被用于构建之外的用途；生成的程序由 PyInstaller 打包，请在可信环境中运行。</p>
+    </div>
+  </footer>
+
+  <!-- Settings modal -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="settingsTitle">转换服务设置</h3>
+          <p>前端通过此地址调用打包后端（FastAPI + PyInstaller）</p>
+        </div>
+        <button type="button" class="icon-btn" id="settingsCloseBtn" aria-label="关闭设置"><svg class="icon"><use href="#i-x"></use></svg></button>
+      </div>
+      <div class="modal-body">
+        <label class="modal-label" for="apiBaseInput">服务地址（API Base URL）</label>
+        <input type="url" id="apiBaseInput" class="modal-input" placeholder="https://your-worker.example.com" spellcheck="false" autocomplete="off">
+        <p class="modal-help">例如 <code>https://py2exe.example.com</code> 或本机调试时的 <code>http://127.0.0.1:8000</code>。留空表示使用当前页面同源地址（仅当页面由后端直接提供时可用）。</p>
+        <div class="modal-status" id="modalStatus">
+          <span class="status-dot"></span><span id="modalStatusText">尚未检测</span>
+        </div>
+        <div class="modal-note">
+          <svg class="icon"><use href="#i-info"></use></svg>
+          <p>GitHub Pages 只能托管静态页面，无法运行 PyInstaller。请先将本项目后端部署到一台 Windows 主机，再把 HTTPS 地址填到这里。HTTPS 页面无法请求 HTTP 服务（本机地址除外）。</p>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-small" id="apiResetBtn">恢复默认</button>
+        <div class="modal-foot-right">
+          <button type="button" class="btn btn-secondary btn-small" id="apiTestBtn">测试连接</button>
+          <button type="button" class="btn btn-primary btn-small" id="apiSaveBtn">保存并应用</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+</body>
+</html>

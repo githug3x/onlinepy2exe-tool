@@ -1,0 +1,16 @@
+# Example Caddy reverse proxy for a Windows build node.
+# Caddy automatically obtains and renews a Let's Encrypt certificate.
+# Replace py2exe.example.com with your real domain and point its DNS A/AAAA record
+# at this Windows server. Then run: caddy run --config Caddyfile
+py2exe.example.com {
+    encode zstd gzip
+
+    reverse_proxy 127.0.0.1:8000 {
+        flush_interval -1
+    }
+
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+    }
+}
