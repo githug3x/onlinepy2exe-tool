@@ -11,7 +11,7 @@
  * Windows build node, or set it here before deploying.
  */
 window.PY2EXE_CONFIG = {
-  // Temporary public build node exposed through a localhost.run tunnel.
+  // Temporary public build node exposed through a Cloudflare quick tunnel.
   // Replace with your permanent HTTPS backend URL when deploying a Windows server.
-  apiBase: "https://c4e842dc205146.app.lhr.life",
+  apiBase: "https://config-advertiser-culture-cas.trycloudflare.com",
 };
