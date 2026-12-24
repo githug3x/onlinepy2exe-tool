@@ -51,6 +51,9 @@ def _package_version(dist_name: str) -> str | None:
 
 def _client_ip(request: Request, settings: Settings) -> str:
     if settings.trust_proxy:
+        cf_ip = request.headers.get("cf-connecting-ip", "").strip()
+        if cf_ip:
+            return cf_ip
         forwarded = request.headers.get("x-forwarded-for", "")
         if forwarded.strip():
             return forwarded.split(",")[0].strip() or "unknown"

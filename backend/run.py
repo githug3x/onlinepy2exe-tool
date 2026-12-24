@@ -6,6 +6,8 @@ import os
 
 import uvicorn
 
+from app import config as _config  # noqa: F401  (loads backend/.env before reading HOST/PORT)
+
 
 def main() -> None:
     host = os.getenv("HOST", "0.0.0.0")

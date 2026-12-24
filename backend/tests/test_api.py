@@ -468,6 +468,23 @@ def test_rate_limit(tmp_path: Path):
         assert "最多提交 2 个" in error["hint"]
 
 
+def test_trust_proxy_uses_forwarded_client_ip(tmp_path: Path):
+    settings = make_settings(tmp_path, rate_limit_jobs=1, max_active_jobs_per_ip=10, trust_proxy=True)
+    app = create_app(settings)
+    runner = FakeRunner(settings)
+    app.state.manager._runner = runner
+    payload = {"code": "print('proxy')\n", "filename": "proxy.py", "options": "{}"}
+    with TestClient(app) as client:
+        first = client.post("/api/jobs", data=payload, headers={"X-Forwarded-For": "203.0.113.7"})
+        assert first.status_code == 202
+        assert wait_terminal(client, first.json()["job_id"])["status"] == "succeeded"
+        same_ip = client.post("/api/jobs", data=payload, headers={"X-Forwarded-For": "203.0.113.7, 10.0.0.1"})
+        assert same_ip.status_code == 429
+        other_ip = client.post("/api/jobs", data=payload, headers={"CF-Connecting-IP": "203.0.113.8"})
+        assert other_ip.status_code == 202
+        assert wait_terminal(client, other_ip.json()["job_id"])["status"] == "succeeded"
+
+
 def test_delete_running_job_rejected(app_env):
     client, runner, *_ = app_env
     runner.release.clear()
