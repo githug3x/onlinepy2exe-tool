@@ -1,0 +1,29 @@
+name = "onlinepy2exe-api"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "public"
+
+[vars]
+GH_REPO = "Githug3x/onlinepy2exe-tool"
+GH_WORKFLOW = "build.yml"
+GH_REF = "main"
+ALLOWED_ORIGINS = "https://githug3x.github.io"
+JOB_TTL_SECONDS = "1800"
+RATE_LIMIT_JOBS = "10"
+RATE_LIMIT_WINDOW_SECONDS = "600"
+MAX_ACTIVE_JOBS_PER_IP = "2"
+MAX_GLOBAL_ACTIVE = "8"
+MAX_CODE_BYTES = "262144"
+MAX_DATA_FILES = "8"
+MAX_DATA_FILE_BYTES = "2097152"
+MAX_DATA_TOTAL_BYTES = "6291456"
+MAX_ICON_BYTES = "524288"
+MAX_REQUEST_BYTES = "12582912"
+
+[[kv_namespaces]]
+binding = "INPUT"
+id = "263da9016ee249658dafecfb4acd4ea9"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "py2exe-db"
+database_id = "cdf8ef8b-8f79-423b-980e-3c5ef9447875"

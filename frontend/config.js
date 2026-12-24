@@ -11,5 +11,6 @@
  * Windows build node, or set it here before deploying.
  */
 window.PY2EXE_CONFIG = {
-  apiBase: "",
+  // Cloudflare Pages Functions control plane + GitHub Actions Windows runner.
+  apiBase: "https://onlinepy2exe-api.pages.dev",
 };

@@ -1,0 +1,109 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Py2EXE job id"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: py2exe-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build on Windows
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout trusted build scripts
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+      - name: Install build dependencies
+        run: python -m pip install --disable-pip-version-check -r backend/requirements.txt
+      - name: Build executable
+        env:
+          WORKER_URL: ${{ vars.WORKER_URL }}
+          CALLBACK_SECRET: ${{ secrets.CALLBACK_SECRET }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: python actions/build_job.py
+      - name: Upload build output
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-output-${{ inputs.job_id }}
+          path: actions-output
+          retention-days: 1
+          if-no-files-found: error
+      - name: Report build failure
+        if: failure()
+        shell: pwsh
+        env:
+          WORKER_URL: ${{ vars.WORKER_URL }}
+          CALLBACK_SECRET: ${{ secrets.CALLBACK_SECRET }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          $body = @{ status = "failed"; error = @{ code = "BUILD_FAILED"; message = "构建工作流异常终止"; hint = "请稍后重试；若问题持续出现，请检查 GitHub Actions 运行记录。"; detail = "Workflow failed before the build script completed." } } | ConvertTo-Json -Depth 6
+          try {
+            Invoke-RestMethod -Method Post -Uri "$env:WORKER_URL/internal/jobs/$env:JOB_ID/update" -Headers @{ "X-Callback-Secret" = $env:CALLBACK_SECRET } -ContentType "application/json" -Body $body -TimeoutSec 30 | Out-Null
+          } catch {
+            Write-Host "Failed to report build failure to Worker: $($_.Exception.Message)"
+          }
+
+  publish:
+    name: Publish release asset
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout trusted publish script
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Download build output
+        uses: actions/download-artifact@v4
+        with:
+          name: build-output-${{ inputs.job_id }}
+          path: publish-output
+      - name: Publish release and notify Worker
+        env:
+          WORKER_URL: ${{ vars.WORKER_URL }}
+          CALLBACK_SECRET: ${{ secrets.CALLBACK_SECRET }}
+          JOB_ID: ${{ inputs.job_id }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_REPO: Githug3x/onlinepy2exe-tool
+        run: python actions/publish_job.py
+      - name: Report publish failure
+        if: failure()
+        shell: pwsh
+        env:
+          WORKER_URL: ${{ vars.WORKER_URL }}
+          CALLBACK_SECRET: ${{ secrets.CALLBACK_SECRET }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          $body = @{ status = "failed"; error = @{ code = "BUILD_FAILED"; message = "生成文件发布失败"; hint = "请稍后重试；若问题持续出现，请检查仓库 Releases 权限。"; detail = "Publish job failed." } } | ConvertTo-Json -Depth 6
+          try {
+            Invoke-RestMethod -Method Post -Uri "$env:WORKER_URL/internal/jobs/$env:JOB_ID/update" -Headers @{ "X-Callback-Secret" = $env:CALLBACK_SECRET } -ContentType "application/json" -Body $body -TimeoutSec 30 | Out-Null
+          } catch {
+            Write-Host "Failed to report publish failure to Worker: $($_.Exception.Message)"
+          }
