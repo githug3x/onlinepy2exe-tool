@@ -6,6 +6,8 @@
 2. 转换后端 → **Windows 构建节点**（FastAPI + PyInstaller，生成 `.exe`）；
 3. 将两者连接，并说明 `onlinepy2exe-tool.github.io` 域名的配置条件。
 
+> 如果不想维护服务器，当前线上采用的 **Cloudflare Pages Functions + GitHub Actions Windows Runner** 免费方案见 [CLOUDFLARE_FREE_DEPLOY.md](CLOUDFLARE_FREE_DEPLOY.md)。
+
 ---
 
 ## 1. 先理解两个硬约束

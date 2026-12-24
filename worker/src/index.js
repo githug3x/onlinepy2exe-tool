@@ -635,10 +635,29 @@ async function handleDownload(request, env, jobId) {
     throw new HttpError(410, "ARTIFACT_EXPIRED", "下载文件已过期", "请重新提交转换任务。");
   }
   const assetUrl = `https://github.com/${env.GH_REPO}/releases/download/${encodeURIComponent(job.release_tag)}/${encodeURIComponent(result.filename)}`;
-  return new Response(null, {
-    status: 302,
-    headers: { Location: assetUrl, "Cache-Control": "no-store", ...corsHeaders(request, env) },
-  });
+  // Proxy through Cloudflare so users do not need direct access to GitHub release CDN.
+  let upstream;
+  try {
+    upstream = await fetch(assetUrl, {
+      headers: { "User-Agent": "onlinepy2exe-worker" },
+      redirect: "follow",
+    });
+  } catch (err) {
+    console.error("download proxy fetch failed", err && err.message ? err.message : err);
+    throw new HttpError(502, "ARTIFACT_UNAVAILABLE", "下载文件暂时不可用", "请稍后重试；若问题持续出现，请重新提交转换任务。");
+  }
+  if (!upstream.ok || !upstream.body) {
+    throw new HttpError(502, "ARTIFACT_UNAVAILABLE", "下载文件暂时不可用", "请稍后重试；若问题持续出现，请重新提交转换任务。");
+  }
+  const headers = {
+    "Content-Type": "application/octet-stream",
+    "Content-Disposition": `attachment; filename="${result.filename}"`,
+    "Cache-Control": "no-store",
+    ...corsHeaders(request, env),
+  };
+  const contentLength = upstream.headers.get("content-length");
+  if (contentLength) headers["Content-Length"] = contentLength;
+  return new Response(upstream.body, { status: 200, headers });
 }
 
 function requireInternalAuth(request, env) {

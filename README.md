@@ -4,9 +4,9 @@
 
 用户可以在浏览器中粘贴代码或上传 `.py` 文件，自动分析第三方依赖，安装缺失的包，调用 PyInstaller 打包，并实时查看进度与日志，完成后一键下载可执行文件。用户本地无需安装 Python 或任何环境。
 
-> **在线前端（GitHub Pages）**：<https://githug3x.github.io/onlinepy2exe-tool/>
+> **在线站点**：<https://githug3x.github.io/onlinepy2exe-tool/>
 >
-> GitHub Pages 只能托管静态文件，无法运行 PyInstaller。线上页面默认处于“未配置服务”状态；按 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) 将后端部署到 Windows 主机后，在页面右上角“转换服务设置”中填入 HTTPS 地址即可启用在线转换。
+> 线上已接入永久免费的 Serverless 方案：**Cloudflare Pages Functions** 负责 API、限流、任务状态与 SSE，**GitHub Actions 的 Windows Runner** 负责真实 PyInstaller 打包，产物以短期 GitHub Release 资产保存并由 Cloudflare 代理下载。无需自备服务器；部署与维护说明见 [docs/CLOUDFLARE_FREE_DEPLOY.md](docs/CLOUDFLARE_FREE_DEPLOY.md)。本地 FastAPI 后端仍保留，可按 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) 自托管。
 
 ---
 
@@ -40,6 +40,27 @@
 - 前端也可以由后端直接托管（`python backend/run.py` 后访问 `http://127.0.0.1:8000/`），此时同源调用，无需额外配置。
 - 后端必须运行在 **Windows** 上才能生成 Windows `.exe`。PyInstaller 不支持跨平台交叉编译，Linux/macOS 节点只会生成对应系统的可执行文件；前端会检测并明确警告。
 
+### 线上免费部署架构（当前采用）
+
+```text
+GitHub Pages (frontend/) ──HTTPS──▶ Cloudflare Pages Functions (API)
+                                        ├─ 参数校验 / IP 限流 / 任务状态 (D1)
+                                        ├─ 输入暂存 (KV)
+                                        └─ GitHub Actions workflow_dispatch
+                                                    │
+                                      Windows Runner (windows-latest)
+                                        ├─ backend/app: AST 校验、依赖安装、PyInstaller
+                                        ├─ 构建结果上传 artifact
+                                        └─ 发布临时 GitHub Release 资产
+                                                    │
+Cloudflare Pages Functions ◀──完成回调──────────────┘
+        └─ /api/jobs/{id}/download 代理下载（30 分钟后自动清理）
+```
+
+- Cloudflare Workers/Pages Functions 本身是 Linux 边缘运行时，不能直接运行 PyInstaller；这里只把它们当作免费的控制面与下载代理。
+- 真正的 Windows 打包在 GitHub Actions 免费 Windows Runner 上完成；公共仓库不消耗 Actions 分钟数。
+- 详细资源、Secrets、限制与排障见 [docs/CLOUDFLARE_FREE_DEPLOY.md](docs/CLOUDFLARE_FREE_DEPLOY.md)。
+
 ## 目录结构
 
 ```text
@@ -61,11 +82,22 @@ online-py2exe/
 │  └─ .env.example
 ├─ frontend/
 │  ├─ index.html
-│  ├─ config.js         # 前端 API 地址配置
+│  ├─ config.js         # 前端 API 地址配置（当前指向 Cloudflare Pages API）
 │  └─ assets/           # CSS / JS / SVG
+├─ worker/              # Cloudflare Worker 控制面源码（Pages Functions 复用）
+│  ├─ src/index.js      # API、D1/KV、限流、SSE、下载代理、清理
+│  ├─ schema.sql        # D1 表结构
+│  └─ wrangler.toml
+├─ pages-api/           # Cloudflare Pages Functions 部署入口与配置
+├─ actions/
+│  ├─ build_job.py      # Windows Runner：拉取输入、运行 PyInstaller、回传进度
+│  └─ publish_job.py    # 发布 GitHub Release 资产并通知 Worker 完成
+├─ .github/workflows/
+│  └─ build.yml         # workflow_dispatch 构建流水线（build + publish 两阶段）
 ├─ docs/
 │  ├─ USER_GUIDE.md     # 使用说明（功能、选项、错误处理、API 示例）
-│  └─ DEPLOYMENT.md     # GitHub Pages 与 Windows 构建节点部署
+│  ├─ DEPLOYMENT.md     # 自托管 Windows 构建节点部署
+│  └─ CLOUDFLARE_FREE_DEPLOY.md  # Cloudflare Pages + GitHub Actions 免费部署
 ├─ deploy/
 │  ├─ start-backend.ps1
 │  ├─ Caddyfile.example
