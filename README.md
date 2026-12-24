@@ -68,10 +68,10 @@ online-py2exe/
 │  └─ DEPLOYMENT.md     # GitHub Pages 与 Windows 构建节点部署
 ├─ deploy/
 │  ├─ start-backend.ps1
-│  └─ Caddyfile.example
-├─ .github/workflows/
-│  ├─ pages.yml         # 自动部署 frontend/ 到 GitHub Pages
-│  └─ ci.yml            # 单元测试 + 真实 PyInstaller 构建测试
+│  ├─ Caddyfile.example
+│  └─ workflows/        # 可选的 Actions 工作流模板（pages.yml / ci.yml）
+├─ scripts/
+│  └─ deploy-pages.ps1  # 把 frontend/ 发布到 gh-pages 分支
 └─ README.md
 ```
 
@@ -184,7 +184,7 @@ curl.exe -o hello.exe http://127.0.0.1:8000/api/jobs/<job_id>/download
 
 ## 部署
 
-- **前端 → GitHub Pages**：`.github/workflows/pages.yml` 已配置；推送到 `main` 后自动发布 `frontend/`。默认仓库地址对应 `https://githug3x.github.io/onlinepy2exe-tool/`。
+- **前端 → GitHub Pages**：运行 `scripts/deploy-pages.ps1` 将 `frontend/` 发布到 `gh-pages` 分支，并在仓库 Pages 设置中选择该分支即可；当前线上地址为 `https://githug3x.github.io/onlinepy2exe-tool/`。若账号令牌具备 `workflow` 权限，也可把 `deploy/workflows/pages.yml` 复制到 `.github/workflows/` 使用 Actions 自动发布。
 - **后端 → Windows 主机**：详见 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)，包含虚拟环境、环境变量、Caddy HTTPS 反向代理、NSSM/任务计划程序常驻、防火墙与安全建议。
 - **关于 `onlinepy2exe-tool.github.io`**：GitHub Pages 的 `*.github.io` 域名由 GitHub 账号/组织名决定。要使用 `https://onlinepy2exe-tool.github.io`，需要拥有名为 `onlinepy2exe-tool` 的 GitHub 账号或组织，并创建同名仓库 `onlinepy2exe-tool.github.io`。当前部署账号为 `githug3x`，因此线上地址为 `https://githug3x.github.io/onlinepy2exe-tool/`；迁移步骤见部署文档。
 

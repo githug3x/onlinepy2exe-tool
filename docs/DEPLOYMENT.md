@@ -34,37 +34,44 @@ PyInstaller 生成的是**当前运行平台**的可执行文件：
 
 ## 2. 部署前端到 GitHub Pages
 
-### 2.1 方式 A：GitHub Actions（推荐，已内置）
+### 2.1 方式 A：发布 `gh-pages` 分支（当前采用，兼容性最好）
 
-仓库已包含 [`.github/workflows/pages.yml`](../.github/workflows/pages.yml)：推送到 `main` 分支（且改动涉及 `frontend/**` 或 workflow 文件）时，自动把 `frontend/` 作为静态站点发布。
-
-首次启用：
-
-1. 在 GitHub 创建仓库并推送本项目；
-2. 打开仓库 **Settings → Pages**，将 **Build and deployment → Source** 设为 **GitHub Actions**（也可用 API，见下）；
-3. 推送后等待 **Actions → Deploy frontend to GitHub Pages** 完成；
-4. 访问页面输出的 URL。
-
-使用 GitHub CLI 创建仓库并启用 Pages 的示例（当前开发账号为 `githug3x`）：
+项目提供 [`scripts/deploy-pages.ps1`](../scripts/deploy-pages.ps1)：把 `frontend/` 的全部静态文件复制到一个临时仓库，提交为 `gh-pages` 分支并推送，不污染 `main` 历史。
 
 ```powershell
 cd online-py2exe
-git init
-git branch -M main
-git add .
-git commit -m "feat: Py2EXE Online full-stack app"
+# 首次：创建仓库并推送 main（当前账号令牌无 workflow 权限时，不要提交 .github/workflows）
 gh repo create onlinepy2exe-tool --public --source=. --remote=origin --push
 
-# 启用 GitHub Actions 作为 Pages 来源（仓库已存在 Pages 时改用 PUT）
-gh api -X POST repos/githug3x/onlinepy2exe-tool/pages -f build_type=workflow
-gh api repos/githug3x/onlinepy2exe-tool/pages --jq '.html_url'
+# 发布前端到 gh-pages 分支
+powershell -ExecutionPolicy Bypass -File scripts\deploy-pages.ps1
+
+# 启用 Pages，来源为 gh-pages 分支根目录
+'{"source":{"branch":"gh-pages","path":"/"}}' | Out-File -Encoding ascii pages.json
+gh api -X POST repos/githug3x/onlinepy2exe-tool/pages --input pages.json
+Remove-Item pages.json
 ```
 
-发布结果：`https://githug3x.github.io/onlinepy2exe-tool/`。
+若仓库已启用过 Pages，改用 `PUT` 更新来源。也可以直接在网页操作：**Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `gh-pages` / `(root)` → Save**。
 
-### 2.2 方式 B：gh-pages 分支 / 手动上传
+发布结果：`https://githug3x.github.io/onlinepy2exe-tool/`。每次修改 `frontend/` 后重新运行 `scripts/deploy-pages.ps1` 即可更新。
 
-如果不使用 Actions，也可以把 `frontend/` 目录内的全部文件（`index.html`、`config.js`、`assets/`、`robots.txt`）放到 `gh-pages` 分支根目录，并在 Pages 设置中选择该分支。注意保持目录结构不变，所有资源使用相对路径 `./assets/...`，因此既能部署在仓库子路径（`/onlinepy2exe-tool/`），也能部署在域名根路径。
+### 2.2 方式 B：GitHub Actions 工作流模板
+
+[`deploy/workflows/pages.yml`](../deploy/workflows/pages.yml) 是等价的 Actions 发布模板，[`deploy/workflows/ci.yml`](../deploy/workflows/ci.yml) 是后端单元测试 + 真实 PyInstaller 构建测试模板。GitHub 要求推送 `.github/workflows/` 的 OAuth 令牌具备 `workflow` 权限；当前开发令牌只有 `repo` 权限，因此模板放在 `deploy/workflows/` 中。若你的令牌具备 `workflow` 权限：
+
+```powershell
+New-Item -ItemType Directory -Force .github\workflows | Out-Null
+Copy-Item deploy\workflows\pages.yml .github\workflows\pages.yml
+Copy-Item deploy\workflows\ci.yml .github\workflows\ci.yml
+git add .github\workflows
+git commit -m "ci: enable Pages deployment and backend tests"
+git push
+```
+
+然后在 **Settings → Pages → Source** 选择 **GitHub Actions**。推送涉及 `frontend/**` 的改动时自动发布；`ci.yml` 会在 `windows-latest` 上运行单元测试和真实构建测试。
+
+> 注意：`gh-pages` 分支发布与 Actions 发布不要同时启用，二选一即可。当前线上站点使用方式 A（`gh-pages` 分支）。
 
 ### 2.3 预设后端地址（可选）
 
