@@ -35,17 +35,16 @@ jobs:
           Get-ChildItem -LiteralPath $dir.FullName -Force | Move-Item -Destination . -Force
           Remove-Item -LiteralPath $dir.FullName -Recurse -Force
           if (-not (Test-Path 'actions\build_job.py')) { throw 'build_job.py missing after extract' }
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-          cache: "pip"
-          cache-dependency-path: actions/requirements.txt
       - name: Install build dependencies
         shell: pwsh
         run: |
+          python --version
           try { Add-MpPreference -ExclusionPath $env:RUNNER_TEMP, (Get-Location) -ErrorAction Stop } catch { Write-Host "Defender exclusion skipped: $($_.Exception.Message)" }
-          python -m pip install --disable-pip-version-check --no-input -r actions/requirements.txt
+          if (Get-Command uv -ErrorAction SilentlyContinue) {
+            uv pip install --system -r actions/requirements.txt
+          } else {
+            python -m pip install --disable-pip-version-check --no-input -r actions/requirements.txt
+          }
       - name: Build executable
         env:
           WORKER_URL: ${{ vars.WORKER_URL }}
