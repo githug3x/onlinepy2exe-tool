@@ -285,7 +285,7 @@ async function handleHealth(request, env) {
       version: "1.0.0",
       platform: "windows",
       platform_label: "Windows",
-      python_version: "3.13",
+      python_version: "3.12",
       pyinstaller_version: "6.22.3",
       pyinstaller_ready: true,
       backend: "cloudflare-worker+github-actions",
