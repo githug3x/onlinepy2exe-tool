@@ -39,11 +39,7 @@
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
   </svg>
 
-  <div class="page-backdrop" aria-hidden="true">
-    <div class="backdrop-grid"></div>
-    <div class="backdrop-glow glow-a"></div>
-    <div class="backdrop-glow glow-b"></div>
-  </div>
+  <div class="page-backdrop" aria-hidden="true"></div>
 
   <header class="site-header" id="top">
     <div class="container nav">
@@ -65,7 +61,6 @@
       <nav class="nav-links" aria-label="主导航">
         <a href="#workspace">工作台</a>
         <a href="#guide">使用说明</a>
-        <a href="#libraries">支持库</a>
         <a href="#faq">常见问题</a>
       </nav>
       <div class="nav-actions">
@@ -84,38 +79,14 @@
     <!-- Hero -->
     <section class="hero container">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-dot"></span>在线 Python → Windows EXE 转换</div>
-        <h1>把 Python 代码，<br><span class="grad-text">装进一个 .exe</span></h1>
-        <p class="hero-sub">粘贴代码或上传 <code>.py</code> 文件，自动识别依赖并调用 PyInstaller 打包。全程在浏览器完成，无需在本地安装 Python 或任何环境。</p>
-        <div class="hero-points">
-          <span><svg class="icon"><use href="#i-check"></use></svg>自动依赖检测与安装</span>
-          <span><svg class="icon"><use href="#i-check"></use></svg>实时构建进度与日志</span>
-          <span><svg class="icon"><use href="#i-check"></use></svg>一键下载可执行文件</span>
+        <div class="eyebrow"><span class="eyebrow-dot"></span>在线 Python → Windows EXE</div>
+        <h1>把 Python 代码变成 <span class="grad-text">.exe</span></h1>
+        <p class="hero-sub">粘贴或上传代码，自动识别依赖并打包为 Windows 可执行文件，无需本地环境。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#workspace">开始转换</a>
+          <a class="btn btn-secondary" href="#guide">查看使用说明</a>
         </div>
-      </div>
-      <div class="hero-visual" aria-hidden="true">
-        <div class="visual-window">
-          <div class="visual-titlebar">
-            <span class="win-dots"><i></i><i></i><i></i></span>
-            <span class="win-title">py2exe — build</span>
-            <span class="win-badge">Windows x64</span>
-          </div>
-          <div class="visual-body">
-            <div class="visual-line"><span class="v-prompt">$</span><span>py2exe build <b>app.py</b></span></div>
-            <div class="visual-line v-muted"><span class="v-ok">✓</span><span>语法校验通过 · 128 行</span></div>
-            <div class="visual-line v-muted"><span class="v-ok">✓</span><span>检测依赖：requests · Pillow · openpyxl</span></div>
-            <div class="visual-line v-muted"><span class="v-ok">✓</span><span>安装依赖并调用 PyInstaller</span></div>
-            <div class="visual-progress"><div class="visual-progress-bar"></div></div>
-            <div class="visual-result">
-              <span class="visual-file-icon">EXE</span>
-              <span class="visual-file-meta"><strong>app.exe</strong><small>9.8 MB · 可直接运行</small></span>
-              <span class="visual-ready">READY</span>
-            </div>
-          </div>
-        </div>
-        <div class="float-chip chip-one"><svg class="icon"><use href="#i-zap"></use></svg>实时进度</div>
-        <div class="float-chip chip-two"><svg class="icon"><use href="#i-package"></use></svg>依赖自动安装</div>
-        <div class="float-chip chip-three"><svg class="icon"><use href="#i-shield"></use></svg>无需本地环境</div>
+        <p class="hero-meta">自动依赖检测 · 实时进度 · 一键下载</p>
       </div>
     </section>
 
@@ -138,10 +109,9 @@
     <section class="workspace-section container" id="workspace">
       <div class="section-head">
         <div>
-          <span class="section-kicker">WORKSPACE</span>
           <h2>转换工作台</h2>
         </div>
-        <p class="section-note"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> 快速开始转换</p>
+        <p class="section-note"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> 开始转换</p>
       </div>
 
       <div class="workspace-grid">
@@ -323,7 +293,7 @@
             <div class="panel-head">
               <div>
                 <h3 class="panel-title">构建配置</h3>
-                <p class="panel-sub">按需调整，默认适合大多数脚本</p>
+                <p class="panel-sub">默认设置即可，按需调整</p>
               </div>
               <button type="button" class="text-btn" id="resetOptionsBtn"><svg class="icon"><use href="#i-refresh"></use></svg>恢复默认</button>
             </div>
@@ -462,7 +432,7 @@
                 <span id="buildBtnText">开始转换</span>
                 <kbd>Ctrl ↵</kbd>
               </button>
-              <p class="build-note"><svg class="icon"><use href="#i-shield"></use></svg><span>代码仅用于本次构建，产物保留 1 小时后自动清理</span></p>
+              <p class="build-note"><svg class="icon"><use href="#i-shield"></use></svg><span>代码仅用于本次构建，产物保留 30 分钟后自动清理</span></p>
             </div>
           </section>
         </aside>
@@ -473,53 +443,26 @@
     <section class="info-section container" id="guide">
       <div class="section-head">
         <div>
-          <span class="section-kicker">HOW IT WORKS</span>
           <h2>三步完成转换</h2>
         </div>
-        <p class="section-note">无需本地环境，浏览器里就能把脚本变成可执行程序</p>
+        <p class="section-note">无需本地环境，浏览器里就能完成</p>
       </div>
       <div class="guide-grid">
         <article class="guide-card">
-          <span class="guide-num">01</span>
-          <div class="guide-icon"><svg class="icon"><use href="#i-code"></use></svg></div>
-          <h3>提交 Python 代码</h3>
-          <p>直接粘贴代码、上传 <code>.py</code> / <code>.pyw</code> 文件，或把文件拖进编辑器。支持 UTF-8 与 GBK 编码，单文件上限 256 KB。</p>
+          <span class="guide-step">1</span>
+          <h3>提交代码</h3>
+          <p>粘贴代码或上传 <code>.py</code> / <code>.pyw</code> 文件，单文件不超过 256 KB。</p>
         </article>
         <article class="guide-card">
-          <span class="guide-num">02</span>
-          <div class="guide-icon"><svg class="icon"><use href="#i-settings"></use></svg></div>
-          <h3>配置并开始转换</h3>
-          <p>按需设置输出名称、图标、版本信息、隐藏导入、额外依赖与附加数据文件。构建节点自动分析 import、安装缺失依赖并调用 PyInstaller。</p>
+          <span class="guide-step">2</span>
+          <h3>开始转换</h3>
+          <p>按需调整输出名称、图标等选项，其余保持默认；自动安装依赖并打包。</p>
         </article>
         <article class="guide-card">
-          <span class="guide-num">03</span>
-          <div class="guide-icon"><svg class="icon"><use href="#i-download"></use></svg></div>
-          <h3>下载并运行</h3>
-          <p>转换完成后点击下载即可得到 <code>.exe</code>（单文件模式）或 ZIP 压缩包（文件夹模式）。产物保留 1 小时，请及时下载。</p>
+          <span class="guide-step">3</span>
+          <h3>下载运行</h3>
+          <p>完成后下载 <code>.exe</code> 或 ZIP，产物保留 30 分钟，请及时保存。</p>
         </article>
-      </div>
-
-      <div class="feature-grid">
-        <div class="feature-card">
-          <div class="feature-icon"><svg class="icon"><use href="#i-package"></use></svg></div>
-          <h3>依赖自动适配</h3>
-          <p>内置常见第三方库的 import → PyPI 映射，自动安装缺失依赖，并为 <code>customtkinter</code>、<code>ttkbootstrap</code> 等资源型库追加 <code>--collect-all</code>。</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon"><svg class="icon"><use href="#i-terminal"></use></svg></div>
-          <h3>实时进度与日志</h3>
-          <p>通过 SSE 实时推送校验、分析、依赖安装、PyInstaller 打包、产物整理五个阶段，并可展开查看完整构建日志。</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon"><svg class="icon"><use href="#i-shield"></use></svg></div>
-          <h3>清晰的安全边界</h3>
-          <p>静态 AST 分析不执行用户代码；每个任务使用独立目录、参数化调用子进程、超时终止、限流与自动清理，保证构建节点稳定。</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon"><svg class="icon"><use href="#i-zap"></use></svg></div>
-          <h3>友好的错误提示</h3>
-          <p>语法错误精确到行列并给出中文修正建议；依赖安装失败、缺少模块、超时、图标无效等场景都有对应的处理提示。</p>
-        </div>
       </div>
     </section>
 
@@ -527,10 +470,9 @@
     <section class="info-section container" id="libraries">
       <div class="section-head">
         <div>
-          <span class="section-kicker">ECOSYSTEM</span>
-          <h2>常见库自动适配</h2>
+          <h2>支持库与限制</h2>
         </div>
-        <p class="section-note">未收录的库可在“高级设置 → 额外依赖”中手动填写 PyPI 包名</p>
+        <p class="section-note">未收录的库可在高级设置中手动填写；torch 等重型库构建较慢</p>
       </div>
       <div class="libraries-layout">
         <div class="panel libraries-panel">
@@ -561,18 +503,10 @@
               <span class="lib-chip">selenium<em>需外部浏览器</em></span>
             </div>
           </div>
-          <div class="lib-group">
-            <h4>AI 与重型科学计算 <small>构建时间较长，建议使用文件夹模式</small></h4>
-            <div class="lib-chips">
-              <span class="lib-chip lib-chip-warn">torch</span><span class="lib-chip lib-chip-warn">tensorflow</span>
-              <span class="lib-chip lib-chip-warn">transformers</span><span class="lib-chip">openai</span>
-              <span class="lib-chip">anthropic</span><span class="lib-chip">google-generativeai</span>
-            </div>
-          </div>
         </div>
         <aside class="panel limits-panel">
           <h3 class="panel-title">服务限制</h3>
-          <p class="panel-sub">合理的边界，保证每个任务稳定完成</p>
+          <p class="panel-sub">保证每个任务稳定完成</p>
           <ul class="limits-list" id="limitsList">
             <li><span>单文件代码大小</span><strong id="limitCode">256 KB</strong></li>
             <li><span>附加数据文件</span><strong id="limitData">最多 8 个 / 共 6 MB</strong></li>
@@ -589,58 +523,39 @@
     <section class="info-section container" id="faq">
       <div class="section-head">
         <div>
-          <span class="section-kicker">FAQ</span>
           <h2>常见问题</h2>
         </div>
-        <p class="section-note">关于部署、依赖、安全与自定义的说明</p>
+        <p class="section-note">关于原理、依赖与安全</p>
       </div>
       <div class="faq-list">
         <details class="faq-item">
-          <summary>为什么 GitHub Pages 上的页面还需要配置“转换服务地址”？<svg class="icon"><use href="#i-chevron"></use></svg></summary>
+          <summary>这个网站是如何工作的？<svg class="icon"><use href="#i-chevron"></use></svg></summary>
           <div class="faq-body">
-            <p>GitHub Pages 只能托管静态文件（HTML / CSS / JS），无法运行 PyInstaller 或任何后端程序。因此本站采用前后端分离架构：前端页面可以部署在 GitHub Pages，真正执行打包的 FastAPI + PyInstaller 后端必须运行在 Windows 主机或服务器上。在右上角设置中填入后端地址后，即可在任何设备的浏览器中完成转换，用户本地无需安装 Python。</p>
+            <p>前端是托管在 GitHub Pages 的静态页面；API 与任务队列由 Cloudflare Pages Functions 提供；真正的 Windows 打包在 GitHub Actions 的 Windows Runner 上完成。你只需在浏览器提交代码，无需安装 Python 或任何环境，产物保留 30 分钟。</p>
           </div>
         </details>
         <details class="faq-item">
           <summary>生成的 exe 能在哪些系统上运行？<svg class="icon"><use href="#i-chevron"></use></svg></summary>
           <div class="faq-body">
-            <p>PyInstaller 不能跨平台交叉编译：Windows 构建节点生成 Windows x64 <code>.exe</code>，Linux 或 macOS 节点会生成对应系统的可执行文件。页面顶部和转换结果都会标注当前构建节点的平台；如需 Windows <code>.exe</code>，请将后端部署在 Windows 主机上。</p>
+            <p>当前构建节点为 Windows x64，生成的 <code>.exe</code> 可在 64 位 Windows 上直接运行。PyInstaller 不能跨平台交叉编译，因此不会生成 Linux 或 macOS 程序。</p>
           </div>
         </details>
         <details class="faq-item">
           <summary>依赖是如何自动检测和安装的？<svg class="icon"><use href="#i-chevron"></use></svg></summary>
           <div class="faq-body">
-            <p>构建节点先使用 Python <code>ast</code> 静态解析代码中的所有 <code>import</code>、<code>from ... import</code>、<code>importlib.import_module("...")</code> 与 <code>__import__("...")</code>，跳过标准库与本地模块，再通过内置映射表转换为 PyPI 包名。已安装的库直接使用；缺失的库由 <code>pip install --target</code> 安装到当前任务的隔离目录，不污染系统环境。对于 <code>customtkinter</code>、<code>ttkbootstrap</code> 等需要随包携带资源的库，会自动追加 <code>--collect-all</code>。未收录的库可以在“高级设置 → 额外依赖 / 隐藏导入 / 强制收集”中手动指定。</p>
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>单文件模式和文件夹 ZIP 模式怎么选？<svg class="icon"><use href="#i-chevron"></use></svg></summary>
-          <div class="faq-body">
-            <p>单文件模式只生成一个 <code>.exe</code>，方便分发；运行时需要先把内容解压到临时目录，启动略慢。文件夹模式生成一个目录（打包为 ZIP），启动更快、便于排查缺失文件，适合依赖较多或体积较大的程序。两种模式的产物都可以在转换完成后直接下载。</p>
+            <p>构建前会用 Python <code>ast</code> 静态解析所有 <code>import</code> 语句，跳过标准库后通过内置映射转换为 PyPI 包名，并把缺失的依赖安装到任务隔离目录。未收录的库可以在“高级设置”中填写额外依赖、隐藏导入或强制收集的包名。</p>
           </div>
         </details>
         <details class="faq-item">
           <summary>上传的代码安全吗？<svg class="icon"><use href="#i-chevron"></use></svg></summary>
           <div class="faq-body">
-            <p>依赖分析阶段只解析语法树，不会执行用户代码；每个任务使用独立工作目录，构建完成后删除源码与中间文件，仅保留产物，并在 1 小时后自动清理。需要注意：PyInstaller 在打包过程中会解析并可能执行依赖包的构建钩子，因此生产环境应将构建节点部署在隔离的服务器、容器或低权限账户中，并限制网络与资源访问。不要在公共构建节点上处理机密代码。</p>
+            <p>语法分析阶段不会执行你的代码；打包在一次性 GitHub Runner 上完成，任务结束后源码与中间文件会被清理，产物 30 分钟后自动删除。请不要提交密钥、密码或其他敏感代码；构建第三方包时仍可能运行其安装脚本。</p>
           </div>
         </details>
         <details class="faq-item">
-          <summary>遇到语法错误、依赖缺失或打包失败怎么办？<svg class="icon"><use href="#i-chevron"></use></svg></summary>
+          <summary>转换失败或下载过期怎么办？<svg class="icon"><use href="#i-chevron"></use></svg></summary>
           <div class="faq-body">
-            <p><strong>语法错误：</strong>页面会标出行号、列号与出错行内容，点击“定位到出错行”即可回到编辑器修改。<strong>依赖安装失败：</strong>检查包名、版本号以及该包是否支持构建节点的 Python 版本。<strong>缺少模块：</strong>在“额外依赖”中填写 PyPI 包名，或在“隐藏导入”中补充模块路径。<strong>构建超时：</strong>减少大型依赖（如 torch、tensorflow），或改用文件夹模式后重试。失败时展开“构建日志”可查看最后几十行输出。</p>
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>为什么我设置的图标或版本信息没有生效？<svg class="icon"><use href="#i-chevron"></use></svg></summary>
-          <div class="faq-body">
-            <p>图标必须是标准的 Windows <code>.ico</code> 文件（不是把 PNG 直接改扩展名），建议包含 16 / 32 / 48 / 256 像素尺寸。版本信息与 UAC 管理员权限是 Windows 可执行文件的资源项，只在 Windows 构建节点上生效；在 Linux / macOS 节点上会被忽略。</p>
-          </div>
-        </details>
-        <details class="faq-item">
-          <summary>如何在程序中读取附加数据文件？<svg class="icon"><use href="#i-chevron"></use></svg></summary>
-          <div class="faq-body">
-            <p>附加数据会按你填写的目标路径放入程序运行时的资源目录。单文件模式下通过 <code>sys._MEIPASS</code> 定位，例如：<code>base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))</code>，再读取 <code>os.path.join(base, "config.json")</code>。示例代码已演示这种写法。</p>
+            <p>语法错误会标出行号与列号，点击即可定位修改；依赖问题可查看“构建日志”中的最后几十行输出，并尝试在高级设置中补充依赖。下载链接超过 30 分钟会失效，重新提交即可。</p>
           </div>
         </details>
       </div>
@@ -653,16 +568,16 @@
         <span class="brand-mark small">
           <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="url(#brandGradFooter)"/><path d="M9.5 11.5 14 16l-4.5 4.5" fill="none" stroke="#06101f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.5 20.5h6" fill="none" stroke="#06101f" stroke-width="2.6" stroke-linecap="round"/><defs><linearGradient id="brandGradFooter" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#7ee7ff"/><stop offset="1" stop-color="#b6f36b"/></linearGradient></defs></svg>
         </span>
-        <div><strong>Py2EXE Online</strong><p>基于 FastAPI 与 PyInstaller 的在线 Python 打包工具</p></div>
+        <div><strong>Py2EXE Online</strong></div>
       </div>
       <div class="footer-links">
-        <a href="#workspace">转换工作台</a>
+        <a href="#workspace">工作台</a>
         <a href="#guide">使用说明</a>
         <a href="#faq">常见问题</a>
         <a href="#" id="apiDocsLink" target="_blank" rel="noopener">API 文档</a>
         <a href="https://github.com/githug3x/onlinepy2exe-tool" id="repoLink" target="_blank" rel="noopener">GitHub 仓库</a>
       </div>
-      <p class="footer-note">源代码不会被用于构建之外的用途；生成的程序由 PyInstaller 打包，请在可信环境中运行。</p>
+      <p class="footer-note">代码仅用于本次构建，产物 30 分钟后自动清理。</p>
     </div>
   </footer>
 
@@ -672,20 +587,20 @@
       <div class="modal-head">
         <div>
           <h3 id="settingsTitle">转换服务设置</h3>
-          <p>前端通过此地址调用打包后端（FastAPI + PyInstaller）</p>
+          <p>前端通过此地址调用转换服务</p>
         </div>
         <button type="button" class="icon-btn" id="settingsCloseBtn" aria-label="关闭设置"><svg class="icon"><use href="#i-x"></use></svg></button>
       </div>
       <div class="modal-body">
         <label class="modal-label" for="apiBaseInput">服务地址（API Base URL）</label>
-        <input type="url" id="apiBaseInput" class="modal-input" placeholder="https://your-worker.example.com" spellcheck="false" autocomplete="off">
-        <p class="modal-help">例如 <code>https://py2exe.example.com</code> 或本机调试时的 <code>http://127.0.0.1:8000</code>。留空表示使用当前页面同源地址（仅当页面由后端直接提供时可用）。</p>
+        <input type="url" id="apiBaseInput" class="modal-input" placeholder="https://onlinepy2exe-api.pages.dev" spellcheck="false" autocomplete="off">
+        <p class="modal-help">线上服务已默认配置，通常无需修改；自托管时可填写你的 HTTPS 后端地址。</p>
         <div class="modal-status" id="modalStatus">
           <span class="status-dot"></span><span id="modalStatusText">尚未检测</span>
         </div>
         <div class="modal-note">
           <svg class="icon"><use href="#i-info"></use></svg>
-          <p>GitHub Pages 只能托管静态页面，无法运行 PyInstaller。请先将本项目后端部署到一台 Windows 主机，再把 HTTPS 地址填到这里。HTTPS 页面无法请求 HTTP 服务（本机地址除外）。</p>
+          <p>当前线上使用 Cloudflare Pages Functions + GitHub Actions 构建节点，可直接使用。只有自托管或本地调试时才需要修改地址；HTTPS 页面无法请求 HTTP 服务（本机地址除外）。</p>
         </div>
       </div>
       <div class="modal-foot">
