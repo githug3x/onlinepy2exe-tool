@@ -23,18 +23,29 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Checkout trusted build scripts
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+      - name: Download trusted build scripts
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'repo.zip'
+          curl.exe -sSL --retry 3 --max-time 60 "https://codeload.github.com/Githug3x/onlinepy2exe-tool/zip/refs/heads/main" -o $zip
+          if (-not (Test-Path $zip)) { throw 'Failed to download repository archive' }
+          tar.exe -xf $zip -C .
+          $dir = Get-ChildItem -Directory | Where-Object { $_.Name -like 'onlinepy2exe-tool-*' } | Select-Object -First 1
+          if (-not $dir) { throw 'Failed to extract repository archive' }
+          Get-ChildItem -LiteralPath $dir.FullName -Force | Move-Item -Destination . -Force
+          Remove-Item -LiteralPath $dir.FullName -Recurse -Force
+          if (-not (Test-Path 'actions\build_job.py')) { throw 'build_job.py missing after extract' }
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.13"
           cache: "pip"
-          cache-dependency-path: backend/requirements.txt
+          cache-dependency-path: actions/requirements.txt
       - name: Install build dependencies
-        run: python -m pip install --disable-pip-version-check -r backend/requirements.txt
+        shell: pwsh
+        run: |
+          try { Add-MpPreference -ExclusionPath $env:RUNNER_TEMP, (Get-Location) -ErrorAction Stop } catch { Write-Host "Defender exclusion skipped: $($_.Exception.Message)" }
+          python -m pip install --disable-pip-version-check --no-input -r actions/requirements.txt
       - name: Build executable
         env:
           WORKER_URL: ${{ vars.WORKER_URL }}
@@ -72,14 +83,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Checkout trusted publish script
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
+      - name: Download trusted publish script
+        shell: pwsh
+        run: |
+          curl.exe -sSL --retry 3 --max-time 30 "https://raw.githubusercontent.com/Githug3x/onlinepy2exe-tool/main/actions/publish_job.py" -o publish_job.py
+          if (-not (Test-Path publish_job.py)) { throw 'Failed to download publish_job.py' }
       - name: Download build output
         uses: actions/download-artifact@v4
         with:
@@ -92,7 +100,7 @@ jobs:
           JOB_ID: ${{ inputs.job_id }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_REPO: Githug3x/onlinepy2exe-tool
-        run: python actions/publish_job.py
+        run: python publish_job.py
       - name: Report publish failure
         if: failure()
         shell: pwsh
