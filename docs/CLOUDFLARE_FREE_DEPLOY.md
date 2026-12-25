@@ -102,7 +102,7 @@ $secret | gh secret set CALLBACK_SECRET --repo Githug3x/onlinepy2exe-tool
 Cloudflare 免费额度（以官方当前政策为准）：
 
 - Workers / Pages Functions：约 100,000 请求/天，单请求 10 ms CPU；D1 免费 5 GB 存储、约 100,000 写/天；KV 免费 1 GB 存储、约 1,000 写/天（每个任务至少 1 次输入写入）。
-- GitHub Actions：公共仓库标准 Windows Runner 免费；每次构建需要等待 Runner 启动，通常总计 40–90 秒（其中 PyInstaller 构建约 10–15 秒）。
+- GitHub Actions：公共仓库标准 Windows Runner 免费；构建流程已精简（仅安装 `pyinstaller` + `pydantic` 并缓存到 `.py-build-deps`、不执行 checkout、Publish 作业不重复安装 Python），命中依赖缓存时简单任务约 **35–50 秒**（其中 PyInstaller 构建约 9–12 秒）；首次冷缓存或 GitHub Runner 繁忙时可能 50–80 秒。
 - 产物保留 30 分钟；每 IP 10 分钟最多 10 个任务、最多 2 个活跃任务；全局最多 8 个活跃任务、同时 1 个 Runner 构建。
 - 代码上限 256 KB，附加数据最多 8 个/合计 6 MB，图标 512 KB，请求体 12 MB。
 - 临时 Release 资产在过期前是公开可下载的（URL 不易猜测，但会出现在公共仓库 Releases 列表中），过期后由 Worker 清理。
