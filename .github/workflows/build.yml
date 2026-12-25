@@ -35,18 +35,27 @@ jobs:
           Get-ChildItem -LiteralPath $dir.FullName -Force | Move-Item -Destination . -Force
           Remove-Item -LiteralPath $dir.FullName -Recurse -Force
           if (-not (Test-Path 'actions\build_job.py')) { throw 'build_job.py missing after extract' }
-      - name: Install build dependencies
+      - name: Detect Python version
+        id: pyver
         shell: pwsh
         run: |
           python --version
-          try { Add-MpPreference -ExclusionPath $env:RUNNER_TEMP, (Get-Location) -ErrorAction Stop } catch { Write-Host "Defender exclusion skipped: $($_.Exception.Message)" }
-          if (Get-Command uv -ErrorAction SilentlyContinue) {
-            uv pip install --system -r actions/requirements.txt
-          } else {
-            python -m pip install --disable-pip-version-check --no-input -r actions/requirements.txt
-          }
+          $ver = python -c "import sys; print(f'{sys.version_info.major}{sys.version_info.minor}')"
+          "version=$ver" >> $env:GITHUB_OUTPUT
+      - name: Cache build dependencies
+        id: deps-cache
+        uses: actions/cache@v4
+        with:
+          path: .py-build-deps
+          key: py-build-deps-${{ runner.os }}-py${{ steps.pyver.outputs.version }}-${{ hashFiles('actions/requirements.txt') }}
+      - name: Install build dependencies
+        if: steps.deps-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check --no-input --no-compile --target .py-build-deps -r actions/requirements.txt
       - name: Build executable
         env:
+          PYTHONPATH: ${{ github.workspace }}\.py-build-deps
           WORKER_URL: ${{ vars.WORKER_URL }}
           CALLBACK_SECRET: ${{ secrets.CALLBACK_SECRET }}
           JOB_ID: ${{ inputs.job_id }}
